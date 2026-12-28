@@ -1,24 +1,30 @@
+---
+version: "2.1"
 services:
   openvpn-as:
-    image: openvpn/openvpn-as
+    image: lscr.io/linuxserver/openvpn-as
     container_name: openvpn-as
-    devices:
-      - /dev/net/tun:/dev/net/tun
     cap_add:
       - NET_ADMIN
-      - MKNOD
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+      - INTERFACE=eth0 #optional
+    volumes:
+      - /mnt/ovpn:/config
     ports:
       - 943:943
-      - 443:443
+      - 9443:9443
       - 1194:1194/udp
-    volumes:
-      - /mnt/openvpn:/openvpn
     restart: unless-stopped
     
 services:
   openvpn:
     cap_add:
      - NET_ADMIN
+    devices:
+     - /dev/net/tun
     image: kylemanna/openvpn
     container_name: openvpn
     ports:
